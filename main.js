@@ -79,20 +79,52 @@ const results = document.querySelector("#results");
 
 let isSorted = false;
 
-function formatResource(resource) {
-    const price = resource.free ? "Бесплатно" : "Платно";
 
-    return `
-        <article>
-            <h3>${resource.title}</h3>
-            <p>Категория: ${resource.category}</p>
-            <p>Длительность: ${resource.duration} минут</p>
-            <p>${price}</p>
-            <a href="${resource.url}" target="_blank" rel="noopener noreferrer">
-                Подробнее
-            </a>
-        </article>
-    `;
+function createResourceCard(resource) {
+    const article = document.createElement("article");
+
+    const title = document.createElement("h3");
+    title.textContent = resource.title;
+
+    const category = document.createElement("p");
+    category.textContent = `Категория: ${resource.category}`;
+
+    const duration = document.createElement("p");
+    duration.textContent = `Длительность: ${resource.duration} минут`;
+
+    const price = document.createElement("p");
+    price.textContent = resource.free ? "Бесплатно" : "Платно";
+
+    const link = document.createElement("a");
+    link.textContent = "Подробнее";
+    link.href = resource.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    article.append(title, category, duration, price, link);
+
+    return article;
+}
+
+
+
+function renderResources(items, container) {
+    const resourceList = container.querySelector("#resource-list");
+    const emptyMessage = container.querySelector("#empty-message");
+
+    resourceList.textContent = "";
+
+    if (items.length === 0) {
+        emptyMessage.textContent = "Ничего не найдено";
+        return;
+    }
+
+    emptyMessage.textContent = "";
+
+    items.forEach(resource => {
+        const card = createResourceCard(resource);
+        resourceList.append(card);
+    });
 }
 
 function updateResources() {
@@ -110,14 +142,9 @@ function updateResources() {
         filteredResources = sortByTitle(filteredResources);
     }
 
-    results.innerHTML = filteredResources
-        .map(formatResource)
-        .join("");
-
-    if (filteredResources.length === 0) {
-        results.textContent = "Ничего не найдено";
-    }
+    renderResources(filteredResources, results);
 }
+
 
 searchInput.addEventListener("input", updateResources);
 categorySelect.addEventListener("change", updateResources);
