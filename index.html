@@ -50,11 +50,21 @@
 
     <h2>Результаты</h2>
 
-<div id="results">
-    <p id="empty-message"></p>
-    <div id="resource-list"></div>
+<div class="tabs">
+    <button type="button" id="all-resources-tab">Все ресурсы</button>
+    <button type="button" id="favorites-tab">Избранное</button>
 </div>
 
+<div id="results">
+    <section id="all-resources-section">
+        <p id="empty-message"></p>
+        <div id="resource-list"></div>
+    </section>
+
+    <section id="favorites-section" hidden>
+        <div id="favorites-list"></div>
+    </section>
+</div>
     <script src="main.js"></script>
 </body>
 

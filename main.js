@@ -77,6 +77,10 @@ const categorySelect = document.querySelector("#category");
 const sortButton = document.querySelector("#sort");
 const results = document.querySelector("#results");
 const resourceListElement = document.querySelector("#resource-list");
+const allResourcesTab = document.querySelector("#all-resources-tab");
+const favoritesTab = document.querySelector("#favorites-tab");
+const allResourcesSection = document.querySelector("#all-resources-section");
+const favoritesSection = document.querySelector("#favorites-section");
 const resourceForm = document.querySelector("#resource-form");
 const resourceTitle = document.querySelector("#resource-title");
 const resourceCategory = document.querySelector("#resource-category");
@@ -138,20 +142,28 @@ favoriteButton.append(favoriteText);
 
 function renderResources(items, container) {
     const resourceList = container.querySelector("#resource-list");
+    const favoritesList = container.querySelector("#favorites-list");
     const emptyMessage = container.querySelector("#empty-message");
 
     resourceList.textContent = "";
+    favoritesList.textContent = "";
+
+    const favorites = resources.filter(resource => resource.favorite);
 
     if (items.length === 0) {
         emptyMessage.textContent = "Ничего не найдено";
-        return;
+    } else {
+        emptyMessage.textContent = "";
+
+        items.forEach(resource => {
+            const card = createResourceCard(resource);
+            resourceList.append(card);
+        });
     }
 
-    emptyMessage.textContent = "";
-
-    items.forEach(resource => {
+    favorites.forEach(resource => {
         const card = createResourceCard(resource);
-        resourceList.append(card);
+        favoritesList.append(card);
     });
 }
 
@@ -173,7 +185,7 @@ function updateResources() {
     renderResources(filteredResources, results);
 }
 
-resourceListElement.addEventListener("click", function (event) {
+results.addEventListener("click", function (event) {
     const button = event.target.closest("button");
 
     if (!button || !event.currentTarget.contains(button)) {
@@ -210,6 +222,15 @@ categorySelect.addEventListener("change", updateResources);
 sortButton.addEventListener("click", function () {
     isSorted = !isSorted;
     updateResources();
+});
+allResourcesTab.addEventListener("click", function () {
+    allResourcesSection.hidden = false;
+    favoritesSection.hidden = true;
+});
+
+favoritesTab.addEventListener("click", function () {
+    allResourcesSection.hidden = true;
+    favoritesSection.hidden = false;
 });
 
 resourceForm.addEventListener("submit", function (event) {
