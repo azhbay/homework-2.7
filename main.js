@@ -77,6 +77,11 @@ const categorySelect = document.querySelector("#category");
 const sortButton = document.querySelector("#sort");
 const results = document.querySelector("#results");
 const resourceListElement = document.querySelector("#resource-list");
+const resourceForm = document.querySelector("#resource-form");
+const resourceTitle = document.querySelector("#resource-title");
+const resourceCategory = document.querySelector("#resource-category");
+const resourceUrl = document.querySelector("#resource-url");
+const formError = document.querySelector("#form-error");
 
 let isSorted = false;
 
@@ -204,6 +209,42 @@ categorySelect.addEventListener("change", updateResources);
 
 sortButton.addEventListener("click", function () {
     isSorted = !isSorted;
+    updateResources();
+});
+
+resourceForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const title = resourceTitle.value.trim();
+    const category = resourceCategory.value;
+    const url = resourceUrl.value.trim();
+
+    if (!title) {
+        formError.textContent = "Введите название ресурса";
+        return;
+    }
+
+    try {
+        new URL(url);
+    } catch {
+        formError.textContent = "Введите корректную ссылку";
+        return;
+    }
+
+    const newResource = {
+        id: Date.now().toString(),
+        title: title,
+        category: category,
+        url: url,
+        free: true,
+        duration: 30
+    };
+
+    resources.push(newResource);
+
+    resourceForm.reset();
+    formError.textContent = "";
+
     updateResources();
 });
 

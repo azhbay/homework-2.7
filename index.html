@@ -26,6 +26,28 @@
 
     <button id="sort">Сортировать по названию</button>
 
+    <h2>Добавить ресурс</h2>
+
+<form id="resource-form">
+    <label for="resource-title">Название:</label>
+    <input type="text" id="resource-title" placeholder="Введите название">
+
+    <label for="resource-category">Категория:</label>
+    <select id="resource-category">
+        <option value="HTML">HTML</option>
+        <option value="CSS">CSS</option>
+        <option value="JavaScript">JavaScript</option>
+        <option value="React">React</option>
+    </select>
+
+    <label for="resource-url">Ссылка:</label>
+    <input type="url" id="resource-url" placeholder="https://example.com">
+
+    <button type="submit">Добавить ресурс</button>
+</form>
+
+<p id="form-error"></p>
+
     <h2>Результаты</h2>
 
 <div id="results">
