@@ -76,6 +76,7 @@ const searchInput = document.querySelector("#search");
 const categorySelect = document.querySelector("#category");
 const sortButton = document.querySelector("#sort");
 const results = document.querySelector("#results");
+const resourceListElement = document.querySelector("#resource-list");
 
 let isSorted = false;
 
@@ -101,11 +102,33 @@ function createResourceCard(resource) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
 
-    article.append(title, category, duration, price, link);
+    const favoriteButton = document.createElement("button");
+    const favoriteText = document.createElement("span");
+favoriteText.textContent = resource.favorite
+    ? "Убрать из избранного"
+    : "В избранное";
+
+favoriteButton.append(favoriteText);
+    favoriteButton.dataset.action = "favorite";
+    favoriteButton.dataset.id = resource.id;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Удалить";
+    deleteButton.dataset.action = "delete";
+    deleteButton.dataset.id = resource.id;
+
+    article.append(
+        title,
+        category,
+        duration,
+        price,
+        link,
+        favoriteButton,
+        deleteButton
+    );
 
     return article;
 }
-
 
 
 function renderResources(items, container) {
@@ -145,6 +168,36 @@ function updateResources() {
     renderResources(filteredResources, results);
 }
 
+resourceListElement.addEventListener("click", function (event) {
+    const button = event.target.closest("button");
+
+    if (!button || !event.currentTarget.contains(button)) {
+        return;
+    }
+
+    const resourceId = button.dataset.id;
+const action = button.dataset.action;
+
+if (!resourceId || !["favorite", "delete"].includes(action)) {
+    return;
+}
+    const resource = resources.find(item => item.id === resourceId);
+
+    if (!resource) {
+        return;
+    }
+
+    if (action === "favorite") {
+        resource.favorite = !resource.favorite;
+    }
+
+    if (action === "delete") {
+        const index = resources.findIndex(item => item.id === resourceId);
+        resources.splice(index, 1);
+    }
+
+    updateResources();
+});
 
 searchInput.addEventListener("input", updateResources);
 categorySelect.addEventListener("change", updateResources);
