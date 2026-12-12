@@ -1,5 +1,5 @@
 
-const resources = [
+const defaultResources = [
     {
         id: "html-basics",
         title: "Структура HTML-документа",
@@ -50,6 +50,34 @@ const resources = [
     }
 ];
 
+function loadResources() {
+    const savedResources = localStorage.getItem("resources");
+
+    if (savedResources === null) {
+        return defaultResources;
+    }
+
+    try {
+        const parsedResources = JSON.parse(savedResources);
+
+        if (!Array.isArray(parsedResources)) {
+            return defaultResources;
+        }
+
+        return parsedResources;
+    } catch {
+        return defaultResources;
+    }
+}
+
+let resources = loadResources();
+
+function saveResources() {
+    const resourcesJSON = JSON.stringify(resources);
+
+    localStorage.setItem("resources", resourcesJSON);
+}
+
 function searchResources(resources, searchText) {
     return resources.filter(resource =>
         resource.title.toLowerCase().includes(searchText.toLowerCase())
@@ -86,6 +114,7 @@ const resourceTitle = document.querySelector("#resource-title");
 const resourceCategory = document.querySelector("#resource-category");
 const resourceUrl = document.querySelector("#resource-url");
 const formError = document.querySelector("#form-error");
+const clearStorageButton = document.querySelector("#clear-storage");
 
 let isSorted = false;
 
@@ -212,7 +241,7 @@ if (!resourceId || !["favorite", "delete"].includes(action)) {
         const index = resources.findIndex(item => item.id === resourceId);
         resources.splice(index, 1);
     }
-
+    saveResources();
     updateResources();
 });
 
@@ -231,6 +260,13 @@ allResourcesTab.addEventListener("click", function () {
 favoritesTab.addEventListener("click", function () {
     allResourcesSection.hidden = true;
     favoritesSection.hidden = false;
+});
+clearStorageButton.addEventListener("click", function () {
+    localStorage.removeItem("resources");
+
+    resources = [...defaultResources];
+
+    updateResources();
 });
 
 resourceForm.addEventListener("submit", function (event) {
@@ -262,7 +298,7 @@ resourceForm.addEventListener("submit", function (event) {
     };
 
     resources.push(newResource);
-
+    saveResources();
     resourceForm.reset();
     formError.textContent = "";
 
