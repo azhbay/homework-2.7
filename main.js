@@ -78,6 +78,32 @@ function saveResources() {
     localStorage.setItem("resources", resourcesJSON);
 }
 
+function loadNotes() {
+    const savedNotes = localStorage.getItem("notes");
+
+    if (savedNotes === null) {
+        return [];
+    }
+
+    try {
+        const parsedNotes = JSON.parse(savedNotes);
+
+        if (!Array.isArray(parsedNotes)) {
+            return [];
+        }
+
+        return parsedNotes;
+    } catch {
+        return [];
+    }
+}
+
+let notes = loadNotes();
+function saveNotes() {
+    const notesJSON = JSON.stringify(notes);
+
+    localStorage.setItem("notes", notesJSON);
+}
 function searchResources(resources, searchText) {
     return resources.filter(resource =>
         resource.title.toLowerCase().includes(searchText.toLowerCase())
@@ -115,6 +141,11 @@ const resourceCategory = document.querySelector("#resource-category");
 const resourceUrl = document.querySelector("#resource-url");
 const formError = document.querySelector("#form-error");
 const clearStorageButton = document.querySelector("#clear-storage");
+const noteForm = document.querySelector("#note-form");
+const noteInput = document.querySelector("#note-input");
+const noteError = document.querySelector("#note-error");
+const notesList = document.querySelector("#notes-list");
+
 
 const savedCategory = sessionStorage.getItem("homeworkSelectedCategory");
 
@@ -201,6 +232,75 @@ function renderResources(items, container) {
         favoritesList.append(card);
     });
 }
+
+function renderNotes() {
+    notesList.textContent = "";
+
+    if (notes.length === 0) {
+        notesList.textContent = "Заметок пока нет";
+        return;
+    }
+
+    notes.forEach(note => {
+        const article = document.createElement("article");
+
+        const text = document.createElement("p");
+        text.textContent = note.text;
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "Редактировать";
+        editButton.dataset.action = "edit";
+        editButton.dataset.id = note.id;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Удалить";
+        deleteButton.dataset.action = "delete";
+        deleteButton.dataset.id = note.id;
+
+        article.append(text, editButton, deleteButton);
+        notesList.append(article);
+    });
+}
+
+notesList.addEventListener("click", function (event) {
+    const button = event.target.closest("button");
+
+    if (!button || !event.currentTarget.contains(button)) {
+        return;
+    }
+
+    const noteId = button.dataset.id;
+    const action = button.dataset.action;
+
+    const note = notes.find(item => item.id === noteId);
+
+    if (!note) {
+        return;
+    }
+
+    if (action === "delete") {
+        notes = notes.filter(item => item.id !== noteId);
+    }
+
+    if (action === "edit") {
+        const newText = prompt("Измените текст заметки:", note.text);
+
+        if (newText === null) {
+            return;
+        }
+
+        if (!newText.trim()) {
+            noteError.textContent = "Текст заметки не может быть пустым";
+            return;
+        }
+
+        note.text = newText.trim();
+    }
+
+    saveNotes();
+    noteError.textContent = "";
+    renderNotes();
+});
 
 function updateResources() {
     let filteredResources = searchResources(
@@ -315,4 +415,29 @@ resourceForm.addEventListener("submit", function (event) {
     updateResources();
 });
 
+noteForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const text = noteInput.value.trim();
+
+    if (!text) {
+        noteError.textContent = "Введите текст заметки";
+        return;
+    }
+
+    const newNote = {
+        id: crypto.randomUUID(),
+        text: text
+    };
+
+    notes.push(newNote);
+
+    saveNotes();
+    noteForm.reset();
+    noteError.textContent = "";
+
+    renderNotes();
+});
+
 updateResources();
+renderNotes();
