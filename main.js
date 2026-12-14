@@ -116,6 +116,12 @@ const resourceUrl = document.querySelector("#resource-url");
 const formError = document.querySelector("#form-error");
 const clearStorageButton = document.querySelector("#clear-storage");
 
+const savedCategory = sessionStorage.getItem("homeworkSelectedCategory");
+
+if (savedCategory) {
+    categorySelect.value = savedCategory;
+}
+
 let isSorted = false;
 
 
@@ -246,7 +252,11 @@ if (!resourceId || !["favorite", "delete"].includes(action)) {
 });
 
 searchInput.addEventListener("input", updateResources);
-categorySelect.addEventListener("change", updateResources);
+categorySelect.addEventListener("change", function () {
+    sessionStorage.setItem("homeworkSelectedCategory", categorySelect.value);
+
+    updateResources();
+});
 
 sortButton.addEventListener("click", function () {
     isSorted = !isSorted;
