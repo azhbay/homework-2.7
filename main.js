@@ -78,6 +78,7 @@ function saveResources() {
     localStorage.setItem("resources", resourcesJSON);
 }
 
+
 function loadNotes() {
     const savedNotes = localStorage.getItem("notes");
 
@@ -92,11 +93,23 @@ function loadNotes() {
             return [];
         }
 
-        return parsedNotes;
+        const validNotes = parsedNotes.filter(note =>
+            note &&
+            typeof note.id === "string" &&
+            typeof note.text === "string" &&
+            note.text.trim() !== ""
+        );
+
+        const uniqueNotes = validNotes.filter((note, index, array) =>
+            array.findIndex(item => item.id === note.id) === index
+        );
+
+        return uniqueNotes;
     } catch {
         return [];
     }
 }
+
 
 let notes = loadNotes();
 function saveNotes() {
@@ -104,6 +117,38 @@ function saveNotes() {
 
     localStorage.setItem("notes", notesJSON);
 }
+
+function createNote(text) {
+    const id = typeof crypto !== "undefined" &&
+        typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `note-${Date.now()}-${Math.random()}`;
+
+    const newNote = {
+        id: id,
+        text: text
+    };
+
+    notes.push(newNote);
+    saveNotes();
+}
+
+function updateNote(id, newText) {
+    const note = notes.find(item => item.id === id);
+
+    if (!note) {
+        return;
+    }
+
+    note.text = newText;
+    saveNotes();
+}
+
+function deleteNote(id) {
+    notes = notes.filter(note => note.id !== id);
+    saveNotes();
+}
+
 function searchResources(resources, searchText) {
     return resources.filter(resource =>
         resource.title.toLowerCase().includes(searchText.toLowerCase())
@@ -264,6 +309,7 @@ function renderNotes() {
     });
 }
 
+
 notesList.addEventListener("click", function (event) {
     const button = event.target.closest("button");
 
@@ -281,7 +327,7 @@ notesList.addEventListener("click", function (event) {
     }
 
     if (action === "delete") {
-        notes = notes.filter(item => item.id !== noteId);
+        deleteNote(noteId);
     }
 
     if (action === "edit") {
@@ -296,13 +342,13 @@ notesList.addEventListener("click", function (event) {
             return;
         }
 
-        note.text = newText.trim();
+        updateNote(noteId, newText.trim());
     }
 
-    saveNotes();
     noteError.textContent = "";
     renderNotes();
 });
+
 
 function updateResources() {
     let filteredResources = searchResources(
@@ -427,6 +473,7 @@ resourceForm.addEventListener("submit", function (event) {
     updateResources();
 });
 
+
 noteForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -437,14 +484,8 @@ noteForm.addEventListener("submit", function (event) {
         return;
     }
 
-    const newNote = {
-        id: crypto.randomUUID(),
-        text: text
-    };
+    createNote(text);
 
-    notes.push(newNote);
-
-    saveNotes();
     noteForm.reset();
     noteError.textContent = "";
 
