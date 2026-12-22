@@ -141,6 +141,7 @@ const resourceCategory = document.querySelector("#resource-category");
 const resourceUrl = document.querySelector("#resource-url");
 const formError = document.querySelector("#form-error");
 const clearStorageButton = document.querySelector("#clear-storage");
+const resourcesCount = document.querySelector("#resources-count");
 const noteForm = document.querySelector("#note-form");
 const noteInput = document.querySelector("#note-input");
 const noteError = document.querySelector("#note-error");
@@ -231,6 +232,7 @@ function renderResources(items, container) {
         const card = createResourceCard(resource);
         favoritesList.append(card);
     });
+    resourcesCount.textContent = `Найдено ресурсов: ${items.length}`;
 }
 
 function renderNotes() {
@@ -395,6 +397,16 @@ resourceForm.addEventListener("submit", function (event) {
         new URL(url);
     } catch {
         formError.textContent = "Введите корректную ссылку";
+        return;
+    }
+
+    const isDuplicate = resources.some(resource =>
+        resource.title.toLowerCase() === title.toLowerCase() &&
+        resource.url === url
+    );
+
+    if (isDuplicate) {
+        formError.textContent = "Такой ресурс уже добавлен";
         return;
     }
 
